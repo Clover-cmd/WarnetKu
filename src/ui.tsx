@@ -1,12 +1,12 @@
 import React, { createContext, useContext } from 'react';
 import type { Operator, PcStatus, WarnetState } from './types';
-import type { GoogleProfile } from './auth';
+import type { AccountProfile } from './auth';
 
 export interface Api {
   state: WarnetState;
   now: number;
   operator: Operator;
-  profile: GoogleProfile;
+  profile: AccountProfile;
   logout: () => void;
   canAdmin: boolean;
   isOwner: boolean;

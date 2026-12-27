@@ -4,13 +4,14 @@ import type { Paket, Settings as SettingsType } from '../types';
 import { uid, rupiah } from '../logic';
 import { parseBackup } from '../validate';
 import { emptyState, seedState } from '../seed';
+import { changeLocalPassword, deleteLocalAccount } from '../auth';
 import {
   getNotificationPermission, isNativeApp, requestNotificationPermission, sendTestNotification,
   type NotificationPermission,
 } from '../notifications';
 
 export default function SettingsView() {
-  const { state, update, toast, isOwner, profile } = useApi();
+  const { state, update, toast, isOwner, profile, logout } = useApi();
   const [form, setForm] = useState<SettingsType>(state.settings);
   const [editingPkg, setEditingPkg] = useState<Paket | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -63,6 +64,7 @@ export default function SettingsView() {
             <p className="muted">Tarif {rupiah(state.settings.ratePerHour)}/jam · Buka {state.settings.openHour}–{state.settings.closeHour}</p>
           </div>
         </div>
+        <AccountCard />
         <AboutCard />
       </div>
     );
@@ -153,7 +155,7 @@ export default function SettingsView() {
             }}>Minta Izin Notifikasi</button>
             <button className="btn primary" onClick={async () => {
               try {
-                await sendTestNotification(state, profile.sub);
+                await sendTestNotification(state, profile.id);
                 setNotificationPermission('granted');
                 toast('Notifikasi uji dikirim');
               } catch (err) {
@@ -162,7 +164,7 @@ export default function SettingsView() {
             }}>Uji Notifikasi</button>
           </div>
           <p className="muted" style={{ fontSize: 12.5, lineHeight: 1.6 }}>
-            Notifikasi terikat workspace akun Google aktif. Logout membatalkan notifikasi
+            Notifikasi terikat workspace akun aktif. Logout membatalkan notifikasi
             terjadwal akun tersebut agar tidak membocorkan data ke akun lain.
           </p>
         </div>
@@ -170,7 +172,7 @@ export default function SettingsView() {
         <div className="glass card">
           <h3>Data & Backup</h3>
           <p className="muted" style={{ marginTop: 0, fontSize: 13.5 }}>
-            Data workspace akun Google ini tersimpan lokal di browser perangkat ini (offline). Backup berkala agar aman. Data contoh tidak dimuat otomatis.
+            Data workspace akun ini tersimpan lokal di browser perangkat ini (offline). Backup berkala agar aman. Data contoh tidak dimuat otomatis.
             File impor divalidasi ketat; bila tidak valid, data lama tidak berubah.
           </p>
           <div className="btnrow">
@@ -189,10 +191,88 @@ export default function SettingsView() {
           </div>
         </div>
 
+        <AccountCard />
         <AboutCard />
       </div>
 
       {editingPkg && <PackageModal pkg={editingPkg} onClose={() => setEditingPkg(null)} />}
+    </div>
+  );
+}
+
+function AccountCard() {
+  const { profile, toast, logout } = useApi();
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [deletePassword, setDeletePassword] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  if (profile.provider === 'google') {
+    return (
+      <div className="glass card">
+        <h3>Akun</h3>
+        <p className="muted" style={{ lineHeight: 1.65, fontSize: 13.5 }}>
+          Masuk sebagai <b style={{ color: 'var(--text)' }}>{profile.name}</b> ({profile.identifier}) melalui Google.
+          Workspace ini terpisah dari akun lokal dan akun Google lain di perangkat ini.
+        </p>
+        <button className="btn" onClick={logout}>Keluar / Ganti Akun</button>
+      </div>
+    );
+  }
+
+  const changePassword = async () => {
+    setBusy(true);
+    try {
+      await changeLocalPassword(localStorage, profile.id, currentPassword, newPassword, confirmPassword);
+      setCurrentPassword(''); setNewPassword(''); setConfirmPassword('');
+      toast('Password akun lokal berhasil diubah');
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Password gagal diubah');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const deleteAccount = async () => {
+    if (!window.confirm('Hapus akun lokal ini beserta seluruh data workspace-nya? Tindakan ini tidak dapat dibatalkan.')) return;
+    setBusy(true);
+    try {
+      await deleteLocalAccount(localStorage, profile.id, deletePassword);
+      toast('Akun lokal dan workspace-nya dihapus');
+      logout();
+    } catch (err) {
+      toast(err instanceof Error ? err.message : 'Akun gagal dihapus');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="glass card">
+      <h3>Akun Lokal</h3>
+      <p className="muted" style={{ marginTop: 0, lineHeight: 1.65, fontSize: 13.5 }}>
+        Masuk sebagai <b style={{ color: 'var(--text)' }}>{profile.name}</b> ({profile.identifier}).
+        Akun ini hanya ada di perangkat/browser ini, bukan akun cloud, dan tidak sinkron ke perangkat lain.
+        Password disimpan sebagai hash PBKDF2-SHA256 dengan salt acak.
+      </p>
+      <div className="account-actions">
+        <div>
+          <h4 style={{ margin: '4px 0 12px' }}>Ubah Password</h4>
+          <Field label="Password saat ini"><input type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} autoComplete="current-password" /></Field>
+          <Field label="Password baru"><input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" placeholder="Minimal 8 karakter" /></Field>
+          <Field label="Konfirmasi password baru"><input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} autoComplete="new-password" /></Field>
+          <button className="btn primary" disabled={busy} onClick={() => void changePassword()}>Ubah Password</button>
+        </div>
+        <div>
+          <h4 style={{ margin: '8px 0 12px' }}>Hapus Akun Lokal</h4>
+          <p className="muted" style={{ fontSize: 13.5, lineHeight: 1.6 }}>
+            Menghapus akun juga menghapus seluruh data workspace akun ini. Backup JSON terlebih dahulu bila masih diperlukan.
+          </p>
+          <Field label="Konfirmasi password"><input type="password" value={deletePassword} onChange={(e) => setDeletePassword(e.target.value)} autoComplete="current-password" /></Field>
+          <button className="btn danger" disabled={busy} onClick={() => void deleteAccount()}>Hapus Akun &amp; Workspace</button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -206,11 +286,11 @@ function AboutCard() {
         game center: billing, member, kasir, stok, keuangan, dan operator dalam satu dashboard.
       </p>
       <p className="muted" style={{ margin: '0 0 8px', lineHeight: 1.6, fontSize: 13.5 }}>
-        Versi 0.1.1 · Lisensi MIT · Dibuat oleh <b style={{ color: 'var(--text)' }}>Fikri</b> ·
+        Versi 0.1.2 · Lisensi MIT · Dibuat oleh <b style={{ color: 'var(--text)' }}>Fikri</b> ·
         TikTok @gtfelaina · GitHub Clover-cmd
       </p>
       <p className="muted" style={{ margin: 0, lineHeight: 1.6, fontSize: 13.5 }}>
-        Login Google memisahkan workspace lokal per akun; tanpa backend belum ada verifikasi token server-side atau sinkronisasi cloud. Versi ini mengelola billing dari dashboard operator. Mengunci PC pelanggan
+        Akun lokal username/password dan login Google sama-sama memisahkan workspace per akun. Password lokal disimpan sebagai hash PBKDF2-SHA256; tanpa backend belum ada akun cloud, verifikasi token Google server-side, atau sinkronisasi antar perangkat. Versi ini mengelola billing dari dashboard operator. Mengunci PC pelanggan
         secara remote membutuhkan aplikasi client terpisah (fase berikutnya). QRIS/transfer
         adalah pencatatan metode pembayaran, bukan payment gateway.
       </p>

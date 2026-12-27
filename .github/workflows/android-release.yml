@@ -74,16 +74,20 @@ jobs:
 
             Dibuat oleh Fikri · TikTok @gtfelaina · GitHub Clover-cmd
 
-            Baru di v0.1.1:
-            - Menu login Google dengan Google Identity Services.
-            - Workspace akun baru dimulai benar-benar kosong dengan onboarding.
-            - Data terpisah per akun Google di browser/perangkat yang sama.
+            Baru di v0.1.2:
+            - Buat akun dan masuk dengan username/password lokal tanpa Google.
+            - Password disimpan sebagai hash PBKDF2-SHA256 dengan salt acak, bukan teks asli.
+            - Recovery code sekali tampil untuk reset password lokal, ubah password, dan hapus akun.
+            - Login Google tetap tersedia sebagai alternatif opsional.
+            - Workspace akun baru dimulai benar-benar kosong dan terpisah per akun.
             - Notifikasi HP saat billing selesai, dengan pengingat opsional 5 menit sebelumnya.
 
             Catatan:
+            - Akun username/password bersifat lokal di perangkat/browser ini, bukan akun cloud dan tidak sinkron antar perangkat.
+            - Simpan recovery code saat daftar; tanpa kode itu password lokal tidak dapat dipulihkan karena tidak ada server/email pemulihan.
             - Login Google web memerlukan OAuth Web Client ID; ikuti README untuk membuat dan memasukkannya.
-            - Tanpa backend belum ada verifikasi token server-side atau sinkronisasi cloud.
-            - Di Android, login web Google dapat dibatasi origin WebView; native Google Sign-In belum termasuk.
+            - Tanpa backend belum ada verifikasi token Google server-side atau sinkronisasi cloud.
+            - Di Android, gunakan akun lokal untuk masuk langsung; login web Google dapat dibatasi origin WebView dan native Google Sign-In belum termasuk.
             - Notifikasi Android memakai Local Notifications dan memerlukan izin Android 13+; uji di HP setelah APK terpasang.
             - APK ini debug-signed untuk sideload/testing, bukan rilis Play Store.
             - Android 8.0/API 26 atau lebih baru.

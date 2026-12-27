@@ -3,8 +3,8 @@ import type { Pc, WarnetState } from './types';
 import { ApiCtx, Field, Icon, type Api } from './ui';
 import { uid } from './logic';
 import {
-  clearGoogleSession, loadGoogleSession, loadOrCreateWorkspace, saveGoogleSession,
-  saveWorkspace, type GoogleProfile,
+  clearSession, loadOrCreateWorkspace, loadSession, saveSession,
+  saveWorkspace, type AccountProfile,
 } from './auth';
 import Login from './views/Login';
 import {
@@ -33,9 +33,9 @@ const NAV = [
 ];
 
 export default function App() {
-  const [profile, setProfile] = useState<GoogleProfile | null>(() => loadGoogleSession(localStorage));
+  const [profile, setProfile] = useState<AccountProfile | null>(() => loadSession(localStorage));
   const [state, setState] = useState<WarnetState | null>(() => {
-    const session = loadGoogleSession(localStorage);
+    const session = loadSession(localStorage);
     return session ? loadOrCreateWorkspace(localStorage, session) : null;
   });
   const [view, setView] = useState('dashboard');
@@ -64,17 +64,17 @@ export default function App() {
     toastTimer.current = window.setTimeout(() => setToastMsg(''), 3400);
   }, []);
 
-  const login = useCallback((nextProfile: GoogleProfile) => {
-    saveGoogleSession(localStorage, nextProfile);
+  const login = useCallback((nextProfile: AccountProfile) => {
+    saveSession(localStorage, nextProfile);
     setProfile(nextProfile);
     setState(loadOrCreateWorkspace(localStorage, nextProfile));
     setView('dashboard');
   }, []);
 
   const logout = useCallback(() => {
-    const accountSub = profile?.sub;
+    const accountSub = profile?.id;
     window.google?.accounts.id.disableAutoSelect();
-    clearGoogleSession(localStorage);
+    clearSession(localStorage);
     setProfile(null);
     setState(null);
     setView('dashboard');
@@ -96,21 +96,21 @@ export default function App() {
 
   const operator = state?.operators.find((o) => o.id === state.currentOperatorId) ?? state?.operators[0];
   const notificationPlans = useMemo(
-    () => (profile && state ? buildBillingNotificationPlans(state, profile.sub) : []),
+    () => (profile && state ? buildBillingNotificationPlans(state, profile.id) : []),
     [profile, state],
   );
 
   useEffect(() => {
     if (!profile || !state || !isNativeApp()) return;
-    void syncNativeBillingNotifications(localStorage, profile.sub, state, notificationPlans)
+    void syncNativeBillingNotifications(localStorage, profile.id, state, notificationPlans)
       .catch(() => undefined);
   }, [profile, state, notificationPlans]);
 
   useEffect(() => {
     if (!profile || !state || isNativeApp()) return;
     const timers = notificationPlans.map((plan) => window.setTimeout(() => {
-      if (hasFiredWebNotification(localStorage, profile.sub, plan.key)) return;
-      markWebNotificationFired(localStorage, profile.sub, plan.key);
+      if (hasFiredWebNotification(localStorage, profile.id, plan.key)) return;
+      markWebNotificationFired(localStorage, profile.id, plan.key);
       toast(plan.title);
       void showWebNotification(plan, state).catch(() => undefined);
     }, Math.max(0, plan.at - Date.now())));
@@ -123,14 +123,14 @@ export default function App() {
       const endsAt = sessionEndsAt(session);
       if (!endsAt || endsAt > now) continue;
       const key = `${session.id}:finished:${endsAt}`;
-      if (hasFiredWebNotification(localStorage, profile.sub, key)) continue;
+      if (hasFiredWebNotification(localStorage, profile.id, key)) continue;
       const pc = state.pcs.find((item) => item.id === session.pcId);
       const plan = {
         key,
         title: `Billing ${pc?.name ?? 'PC'} selesai`,
         body: `${session.customerName}, waktu bermain berakhir. Periksa tagihan di WarnetKu.`,
       };
-      markWebNotificationFired(localStorage, profile.sub, key);
+      markWebNotificationFired(localStorage, profile.id, key);
       toast(plan.title);
       void showWebNotification(plan, state).catch(() => undefined);
     }
@@ -179,7 +179,7 @@ export default function App() {
             <ProfileAvatar profile={profile} />
             <div>
               <b>{profile.name}</b>
-              <span>{profile.email}</span>
+              <span>{profile.identifier} · {profile.provider === 'google' ? 'Google' : 'Lokal'}</span>
             </div>
             <button className="btn small" onClick={logout}>Keluar</button>
           </div>
@@ -207,13 +207,13 @@ export default function App() {
   );
 }
 
-function ProfileAvatar({ profile }: { profile: GoogleProfile }) {
+function ProfileAvatar({ profile }: { profile: AccountProfile }) {
   if (profile.picture) return <img className="profile-avatar" src={profile.picture} alt="" referrerPolicy="no-referrer" />;
   return <span className="profile-avatar profile-initial">{profile.name.slice(0, 1).toUpperCase()}</span>;
 }
 
 function AccountChip({ profile, operatorName, role, onLogout }: {
-  profile: GoogleProfile; operatorName: string; role: string; onLogout: () => void;
+  profile: AccountProfile; operatorName: string; role: string; onLogout: () => void;
 }) {
   return (
     <div className="operator-chip glass account-chip">
@@ -221,7 +221,7 @@ function AccountChip({ profile, operatorName, role, onLogout }: {
         <ProfileAvatar profile={profile} />
         <div>
           <b>{profile.name}</b>
-          <span>{profile.email}</span>
+          <span>{profile.identifier} · {profile.provider === 'google' ? 'Google' : 'Lokal'}</span>
         </div>
       </div>
       <span className="account-role">{operatorName} · {role} · sedang bertugas</span>
