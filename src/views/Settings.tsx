@@ -5,6 +5,7 @@ import { uid, rupiah } from '../logic';
 import { parseBackup } from '../validate';
 import { emptyState, seedState } from '../seed';
 import { changeLocalPassword, deleteLocalAccount } from '../auth';
+import CloudSettingsCard from './CloudPanel';
 import {
   getNotificationPermission, isNativeApp, requestNotificationPermission, sendTestNotification,
   type NotificationPermission,
@@ -73,6 +74,7 @@ export default function SettingsView() {
   return (
     <div>
       <div className="topbar"><div><h1>Pengaturan</h1><p>Profil warnet, tarif, paket, dan data.</p></div></div>
+      <CloudSettingsCard />
       <div className="grid two">
         <div className="glass card">
           <h3>Profil & Tarif</h3>
@@ -286,11 +288,11 @@ function AboutCard() {
         game center: billing, member, kasir, stok, keuangan, dan operator dalam satu dashboard.
       </p>
       <p className="muted" style={{ margin: '0 0 8px', lineHeight: 1.6, fontSize: 13.5 }}>
-        Versi 0.1.2 · Lisensi MIT · Dibuat oleh <b style={{ color: 'var(--text)' }}>Fikri</b> ·
+        Versi 0.2.0 · Lisensi MIT · Dibuat oleh <b style={{ color: 'var(--text)' }}>Fikri</b> ·
         TikTok @gtfelaina · GitHub Clover-cmd
       </p>
       <p className="muted" style={{ margin: 0, lineHeight: 1.6, fontSize: 13.5 }}>
-        Akun lokal username/password dan login Google sama-sama memisahkan workspace per akun. Password lokal disimpan sebagai hash PBKDF2-SHA256; tanpa backend belum ada akun cloud, verifikasi token Google server-side, atau sinkronisasi antar perangkat. Versi ini mengelola billing dari dashboard operator. Mengunci PC pelanggan
+        Akun lokal username/password, Google, dan cloud Supabase memisahkan workspace per akun. Password lokal disimpan sebagai hash PBKDF2-SHA256. Sinkronisasi antar perangkat aktif setelah project Supabase, schema, Project URL, dan anon key dipasang. Versi ini mengelola billing dari dashboard operator. Mengunci PC pelanggan
         secara remote membutuhkan aplikasi client terpisah (fase berikutnya). QRIS/transfer
         adalah pencatatan metode pembayaran, bukan payment gateway.
       </p>

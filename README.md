@@ -11,23 +11,23 @@ Dibuat oleh **Fikri** · TikTok [@gtfelaina](https://www.tiktok.com/@gtfelaina) 
 ## Demo dan unduhan
 
 - **Demo web (GitHub Pages):** https://clover-cmd.github.io/WarnetKu/
-- **APK Android:** https://github.com/Clover-cmd/WarnetKu/releases/download/v0.1.2/warnetku-v0.1.2.apk
-- **Checksum SHA-256:** https://github.com/Clover-cmd/WarnetKu/releases/download/v0.1.2/warnetku-v0.1.2.apk.sha256
+- **APK Android:** https://github.com/Clover-cmd/WarnetKu/releases/download/v0.2.0/warnetku-v0.2.0.apk
+- **Checksum SHA-256:** https://github.com/Clover-cmd/WarnetKu/releases/download/v0.2.0/warnetku-v0.2.0.apk.sha256
 - **Semua rilis:** https://github.com/Clover-cmd/WarnetKu/releases
 
 Demo Pages dan APK akan tersedia setelah repository dipublish, GitHub Pages
-aktif, dan tag `v0.1.2` dirilis.
+aktif, dan tag `v0.2.0` dirilis.
 
 ### Memasang APK (sideload)
 
-1. Unduh `warnetku-v0.1.2.apk` dari GitHub Release.
+1. Unduh `warnetku-v0.2.0.apk` dari GitHub Release.
 2. Buka file APK di HP Android 8.0 atau lebih baru.
 3. Jika Android meminta izin, izinkan pemasangan dari browser/file manager
    yang dipakai (**Install unknown apps**), lalu lanjutkan pemasangan.
 4. Untuk memeriksa integritas file, bandingkan SHA-256 APK dengan isi
-   `warnetku-v0.1.2.apk.sha256`.
+   `warnetku-v0.2.0.apk.sha256`.
 
-APK v0.1.2 **debug-signed** untuk sideload dan pengujian, bukan build
+APK v0.2.0 **debug-signed** untuk sideload dan pengujian, bukan build
 release-signed untuk Play Store. Jika kunci penandatanganan berubah pada
 versi berikutnya, Android mungkin meminta aplikasi lama di-uninstall sebelum
 memasang versi baru; backup data JSON terlebih dahulu.
@@ -67,8 +67,16 @@ memasang versi baru; backup data JSON terlebih dahulu.
 - **Data awal kosong** — akun baru tidak mendapat PC, paket, member, produk, sesi,
   transaksi, antrean, booking, atau pendapatan contoh. Onboarding hanya mengatur
   profil warnet, tarif, dan jumlah PC awal opsional.
-- **Local-first & offline** — data tersimpan di browser perangkat (localStorage),
-  bisa dipasang sebagai PWA dan terpisah per akun lokal/Google.
+- **Prediksi Jam Ramai** — perkiraan okupansi PC per jam hari ini dan 7 hari ke
+  depan dari riwayat sesi nyata, jam puncak/sepi, tingkat keyakinan, dasar data,
+  dan saran operasional sederhana. Bila riwayat belum cukup, aplikasi menampilkan
+  empty state jujur, bukan angka contoh.
+- **Sinkronisasi cloud Supabase opsional** — akun email/username/password, reset
+  password, Google OAuth melalui Supabase, migrasi workspace lokal ke cloud,
+  autosync, antrean offline, Realtime/polling, riwayat sinkronisasi, dan pilihan
+  eksplisit saat konflik revision. Lihat [panduan Supabase](docs/SUPABASE_SETUP.md).
+- **Local-first & offline** — mode lokal tetap bekerja tanpa cloud; data tersimpan
+  di browser perangkat (localStorage), bisa dipasang sebagai PWA dan terpisah per akun.
 
 ## Batasan yang jujur
 
@@ -76,23 +84,25 @@ memasang versi baru; backup data JSON terlebih dahulu.
   PC pelanggan secara remote membutuhkan aplikasi client terpisah di setiap PC —
   itu direncanakan sebagai fase berikutnya.
 - QRIS/transfer adalah **pencatatan metode pembayaran**, bukan payment gateway.
-- Akun username/password adalah **akun lokal**, bukan akun cloud/server. Password
-  tidak disimpan sebagai teks asli, melainkan hash PBKDF2-SHA256 dengan salt acak.
-  Akun tidak sinkron antar perangkat. Simpan recovery code yang ditampilkan sekali
-  saat daftar; tanpa kode itu password lokal tidak dapat dipulihkan karena tidak ada
-  server/email pemulihan.
+- Akun username/password **lokal** tetap tersedia dan tidak sinkron antar perangkat.
+  Password lokal disimpan sebagai hash PBKDF2-SHA256 dengan salt acak. Simpan
+  recovery code yang ditampilkan sekali saat daftar; tanpa kode itu password lokal
+  tidak dapat dipulihkan. Untuk sinkronisasi, gunakan akun cloud Supabase opsional.
 - PIN operator adalah pengaman lokal di perangkat, bukan autentikasi server.
   Pemilik dari akun lokal/Google tidak wajib memakai PIN.
-- Tanpa backend, ID token Google dibaca di browser untuk mengidentifikasi workspace.
-  Belum ada verifikasi token server-side, akun cloud, atau sinkronisasi multi-perangkat.
+- Login Google Identity Services lama tetap membaca ID token di browser untuk
+  workspace lokal. Sinkronisasi cloud memakai Supabase Auth dan Row Level Security
+  setelah pemilik menjalankan `supabase/schema.sql` serta memasang Project URL dan
+  anon/publishable key. Cloud tidak aktif otomatis tanpa konfigurasi tersebut.
 - Di APK Android, login web Google dapat dibatasi origin WebView. Native Google
   Sign-In belum termasuk; gunakan demo web/PWA bila tombol web tidak menyelesaikan login.
 - Notifikasi Android memerlukan izin notifikasi Android 13+ dan perlu diuji di HP
   pengguna. Jadwal dibatalkan/dijadwalkan ulang saat sesi dijeda, ditambah waktu,
   dipindah PC, diakhiri, atau operator logout. Notifikasi web bergantung izin browser
   dan service worker, bukan push server; toast in-app tetap ditampilkan saat aplikasi terbuka.
-- Data hanya ada di browser/perangkat ini dan terpisah per akun lokal/Google; lakukan
-  backup JSON secara berkala. Logout tidak menghapus workspace akun.
+- Data mode lokal hanya ada di browser/perangkat ini. Data akun cloud tersinkron ke
+  project Supabase pemilik setelah dikonfigurasi; backup JSON tetap disarankan.
+  Logout tidak menghapus workspace lokal.
 
 ## Menjalankan
 
@@ -134,16 +144,26 @@ VITE_GOOGLE_CLIENT_ID=1234567890-xxxx.apps.googleusercontent.com npm run build
 Setelah Client ID valid dan origin terdaftar, tombol resmi **Masuk dengan Google**
 muncul di layar login. WarnetKu tidak meminta password Google.
 
+## Mengaktifkan sinkronisasi Supabase (opsional)
+
+Mode lokal tidak membutuhkan konfigurasi. Untuk menyinkronkan HP, tablet kasir,
+dan PC operator, buat project Supabase, jalankan
+[`supabase/schema.sql`](supabase/schema.sql), aktifkan Email/Google, tambahkan
+redirect URL `https://clover-cmd.github.io/WarnetKu/` dan
+`http://localhost:5173/`, lalu masukkan Project URL + anon/publishable key di
+**Pengaturan Cloud Supabase**. Jangan pernah memasukkan service-role key.
+Panduan lengkap Bahasa Indonesia: [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md).
+
 ## Teknologi
 
 TypeScript, React, Vite, PWA (manifest + service worker), Capacitor Android
-(package `io.github.clovercmd.warnetku`, Android 8.0/API 26+), localStorage.
-Tidak ada backend dan tidak ada pelacakan.
+(package `io.github.clovercmd.warnetku`, Android 8.0/API 26+), localStorage, dan
+Supabase Auth/Postgres/Realtime opsional untuk sinkronisasi cloud. Tidak ada pelacakan.
 
 ## Kontribusi
 
 Lihat [CONTRIBUTING.md](CONTRIBUTING.md). Ide fase berikutnya: client pengunci PC,
-sinkronisasi multi-perangkat, laporan PDF, dan mode TV untuk menampilkan antrean.
+laporan PDF, dan mode TV untuk menampilkan antrean.
 
 ## Lisensi
 

@@ -398,3 +398,54 @@ tr:last-child td { border-bottom: none; }
 .recovery-check input { width: 20px; height: 20px; flex: 0 0 20px; accent-color: #a3e635; }
 .account-actions { display: grid; gap: 12px; margin-top: 14px; }
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.82; }
+
+/* Prediksi jam ramai */
+.prediction-grid{align-items:start}
+.prediction-empty{text-align:center}
+.prediction-basis{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.prediction-basis span{padding:9px 13px;border:1px solid var(--glass-border);border-radius:999px;background:rgba(255,255,255,.06);color:var(--muted);font-size:13px}
+.prediction-basis b{color:var(--text)}
+.prediction-note{font-size:13px;line-height:1.55}
+.prediction-chart{display:grid;grid-template-columns:repeat(18,minmax(22px,1fr));gap:6px;align-items:end;height:230px;margin-top:20px;padding:16px 4px 0;border-bottom:1px solid var(--glass-border)}
+.prediction-column{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+.prediction-value{height:16px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.prediction-track{width:100%;max-width:28px;height:170px;display:flex;align-items:flex-end;border-radius:8px 8px 3px 3px;background:rgba(255,255,255,.045);overflow:hidden}
+.prediction-fill{width:100%;border-radius:8px 8px 3px 3px;transition:height .25s ease}
+.prediction-fill.level-sepi,.prediction-legend .level-sepi{background:linear-gradient(180deg,#7dd3fc,#38bdf8)}
+.prediction-fill.level-sedang,.prediction-legend .level-sedang{background:linear-gradient(180deg,#5eead4,#2dd4bf)}
+.prediction-fill.level-ramai,.prediction-legend .level-ramai{background:linear-gradient(180deg,#fbbf24,#f59e0b)}
+.prediction-fill.level-puncak,.prediction-legend .level-puncak{background:linear-gradient(180deg,#fb7185,#f43f5e)}
+.prediction-hour{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.prediction-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;color:var(--muted);font-size:12px}
+.prediction-legend span{display:inline-flex;align-items:center;gap:6px}
+.prediction-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.prediction-suggestions{margin:14px 0;padding-left:20px;line-height:1.65;color:var(--text)}
+.prediction-suggestions li+li{margin-top:9px}
+.prediction-week{margin-top:16px}
+
+/* Cloud Supabase */
+.cloud-card{margin-bottom:16px}
+.cloud-help{line-height:1.6;font-size:13px}
+.cloud-help code,.login-privacy code{overflow-wrap:anywhere}
+.cloud-status-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.cloud-status-grid span{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid var(--glass-border);border-radius:14px;background:rgba(255,255,255,.05);color:var(--muted);font-size:12px;min-width:0}
+.cloud-status-grid b{color:var(--text);font-size:13px;overflow-wrap:anywhere}
+.cloud-config{margin-top:14px}
+.cloud-config textarea{resize:vertical}
+.cloud-details{margin-top:18px;border-top:1px solid var(--glass-border);padding-top:14px}
+.cloud-details summary{cursor:pointer;font-weight:650}
+.sync-history{margin-top:18px}
+.sync-history h4{margin:0 0 8px}
+.login-cloud-divider{display:flex;align-items:center;gap:12px;margin:24px 0 16px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.login-cloud-divider:before,.login-cloud-divider:after{content:"";height:1px;flex:1;background:var(--glass-border)}
+.cloud-auth .auth-tabs{margin-bottom:14px}
+.login-config-toggle{width:100%;margin-top:10px}
+@media(max-width:760px){
+  .prediction-chart{grid-template-columns:repeat(18,minmax(17px,1fr));gap:3px;height:205px;overflow-x:auto}
+  .prediction-track{height:145px}
+  .cloud-status-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:430px){
+  .cloud-status-grid{grid-template-columns:1fr}
+  .prediction-basis{justify-content:flex-start}
+}

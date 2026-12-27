@@ -74,24 +74,23 @@ jobs:
 
             Dibuat oleh Fikri · TikTok @gtfelaina · GitHub Clover-cmd
 
-            Baru di v0.1.2:
-            - Buat akun dan masuk dengan username/password lokal tanpa Google.
-            - Password disimpan sebagai hash PBKDF2-SHA256 dengan salt acak, bukan teks asli.
-            - Recovery code sekali tampil untuk reset password lokal, ubah password, dan hapus akun.
-            - Login Google tetap tersedia sebagai alternatif opsional.
-            - Workspace akun baru dimulai benar-benar kosong dan terpisah per akun.
-            - Notifikasi HP saat billing selesai, dengan pengingat opsional 5 menit sebelumnya.
+            Baru di v0.2.0:
+            - Sinkronisasi cloud Supabase opsional: email/username/password, reset password, dan Google OAuth melalui Supabase.
+            - Migrasi workspace lokal ke cloud atau download cloud ke lokal dengan konfirmasi dan backup sebelum menimpa.
+            - Autosync, antrean offline, Realtime/polling, riwayat sinkronisasi, dan penyelesaian konflik revision secara eksplisit.
+            - Prediksi Jam Ramai hari ini dan 7 hari ke depan dari riwayat sesi nyata, lengkap dengan jam puncak/sepi dan tingkat keyakinan.
+            - Akun lokal username/password dan mode offline tetap tersedia tanpa cloud.
 
             Catatan:
-            - Akun username/password bersifat lokal di perangkat/browser ini, bukan akun cloud dan tidak sinkron antar perangkat.
-            - Simpan recovery code saat daftar; tanpa kode itu password lokal tidak dapat dipulihkan karena tidak ada server/email pemulihan.
-            - Login Google web memerlukan OAuth Web Client ID; ikuti README untuk membuat dan memasukkannya.
-            - Tanpa backend belum ada verifikasi token Google server-side atau sinkronisasi cloud.
+            - Cloud belum aktif otomatis: pemilik harus membuat project Supabase, menjalankan supabase/schema.sql, lalu memasang Project URL + anon/publishable key. Jangan masukkan service-role key.
+            - Akun lokal username/password tetap bersifat lokal dan tidak sinkron; gunakan akun cloud Supabase untuk sinkronisasi antar perangkat.
+            - Simpan recovery code akun lokal saat daftar; tanpa kode itu password lokal tidak dapat dipulihkan.
+            - Login Google lama memerlukan OAuth Web Client ID; Google cloud dikonfigurasi melalui provider Supabase.
             - Di Android, gunakan akun lokal untuk masuk langsung; login web Google dapat dibatasi origin WebView dan native Google Sign-In belum termasuk.
             - Notifikasi Android memakai Local Notifications dan memerlukan izin Android 13+; uji di HP setelah APK terpasang.
             - APK ini debug-signed untuk sideload/testing, bukan rilis Play Store.
             - Android 8.0/API 26 atau lebih baru.
-            - Data tersimpan lokal di perangkat; lakukan backup JSON secara berkala.
+            - Data lokal tersimpan di perangkat; data cloud tersinkron ke Supabase pemilik setelah dikonfigurasi. Lakukan backup JSON secara berkala.
             - Remote lock PC pelanggan dan payment gateway belum termasuk.
           files: |
             ${{ steps.assets.outputs.apk }}

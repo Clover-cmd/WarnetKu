@@ -4,6 +4,8 @@ import {
   loginLocalAccount, registerLocalAccount, resetLocalPasswordWithRecovery, saveGoogleClientId,
   type AccountProfile,
 } from '../auth';
+import { CloudAuthForm } from './CloudPanel';
+import type { CloudWorkspaceResult } from '../cloud';
 
 interface GoogleCredentialResponse { credential?: string }
 
@@ -81,7 +83,7 @@ function PasswordField({ label, value, onChange, autoComplete, placeholder }: {
   );
 }
 
-export default function Login({ onLogin }: { onLogin: (profile: AccountProfile) => void }) {
+export default function Login({ onLogin, onCloudLogin }: { onLogin: (profile: AccountProfile) => void; onCloudLogin: (result: CloudWorkspaceResult) => void }) {
   const envClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '';
   const [mode, setMode] = useState<Mode>('masuk');
   const [displayName, setDisplayName] = useState('');
@@ -366,6 +368,8 @@ export default function Login({ onLogin }: { onLogin: (profile: AccountProfile) 
           </>
         )}
 
+        <div className="login-cloud-divider"><span>atau sinkronisasi antar perangkat</span></div>
+        <CloudAuthForm onCloudLogin={onCloudLogin} />
         <p className="login-privacy">
           Password lokal tidak disimpan sebagai teks asli; WarnetKu menyimpan hash PBKDF2-SHA256
           dengan salt acak. Ini bukan akun cloud/server dan tidak sinkron antar perangkat.

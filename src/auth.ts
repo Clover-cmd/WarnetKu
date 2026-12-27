@@ -9,7 +9,7 @@ export interface GoogleProfile {
   picture: string;
 }
 
-export type AuthProvider = 'google' | 'local';
+export type AuthProvider = 'google' | 'local' | 'cloud';
 
 export interface AccountProfile {
   /** ID stabil untuk namespace workspace. Google memakai sub; lokal memakai local:<uuid>. */
@@ -20,6 +20,9 @@ export interface AccountProfile {
   identifier: string;
   username?: string;
   picture: string;
+  cloudUserId?: string;
+  workspaceId?: string;
+  email?: string;
 }
 
 export interface StorageLike {
@@ -156,7 +159,7 @@ export function saveGoogleClientId(storage: StorageLike, clientId: string): void
 function parseAccountProfile(value: unknown): AccountProfile | null {
   if (!value || typeof value !== 'object') return null;
   const parsed = value as Partial<AccountProfile>;
-  if (!parsed.id || (parsed.provider !== 'google' && parsed.provider !== 'local')) return null;
+  if (!parsed.id || (parsed.provider !== 'google' && parsed.provider !== 'local' && parsed.provider !== 'cloud')) return null;
   if (!parsed.name || !parsed.identifier) return null;
   return {
     id: parsed.id,
@@ -165,6 +168,9 @@ function parseAccountProfile(value: unknown): AccountProfile | null {
     identifier: parsed.identifier,
     username: typeof parsed.username === 'string' ? parsed.username : undefined,
     picture: typeof parsed.picture === 'string' ? parsed.picture : '',
+    cloudUserId: typeof parsed.cloudUserId === 'string' ? parsed.cloudUserId : undefined,
+    workspaceId: typeof parsed.workspaceId === 'string' ? parsed.workspaceId : undefined,
+    email: typeof parsed.email === 'string' ? parsed.email : undefined,
   };
 }
 

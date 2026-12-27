@@ -1,6 +1,7 @@
 import React, { createContext, useContext } from 'react';
 import type { Operator, PcStatus, WarnetState } from './types';
 import type { AccountProfile } from './auth';
+import type { CloudWorkspaceResult, SyncMeta, SyncStatus } from './cloud';
 
 export interface Api {
   state: WarnetState;
@@ -13,6 +14,17 @@ export interface Api {
   /** Ubah state + catat aktivitas (opsional). */
   update: (fn: (s: WarnetState) => WarnetState, activity?: string) => void;
   toast: (msg: string) => void;
+  replaceState: (state: WarnetState, activity?: string) => void;
+  loginCloud: (result: CloudWorkspaceResult) => void;
+  cloud: {
+    status: SyncStatus;
+    statusLabel: string;
+    meta: SyncMeta | null;
+    error: string;
+    syncNow: () => Promise<void>;
+    signOut: () => Promise<void>;
+    markSynced: (revision: number, message: string) => void;
+  };
 }
 
 export const ApiCtx = createContext<Api>(null as unknown as Api);
@@ -26,6 +38,7 @@ const paths: Record<string, string> = {
   kasir: 'M3 3h2l2.4 12.4a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 7H6M9 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM18 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2z',
   keuangan: 'M3 3v18h18M7 15l4-5 3 3 5-7',
   operator: 'M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10zM9 12l2 2 4-4',
+  prediksi: 'M4 19V9M10 19V5M16 19v-8M22 19H2M4 9l6-4 6 6 6-5',
   pengaturan: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1z',
 };
 
