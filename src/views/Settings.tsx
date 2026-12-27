@@ -6,7 +6,7 @@ import { parseBackup } from '../validate';
 import { emptyState, seedState } from '../seed';
 
 export default function SettingsView() {
-  const { state, update, toast, isOwner } = useApi();
+  const { state, update, toast, isOwner, profile } = useApi();
   const [form, setForm] = useState<SettingsType>(state.settings);
   const [editingPkg, setEditingPkg] = useState<Paket | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -37,8 +37,8 @@ export default function SettingsView() {
 
   const resetAll = (mode: 'contoh' | 'kosong') => {
     const label = mode === 'contoh' ? 'data contoh' : 'data kosong';
-    if (!window.confirm(`Reset ke ${label}? Seluruh data saat ini akan diganti.`)) return;
-    const next = mode === 'contoh' ? seedState() : emptyState();
+    if (!window.confirm(`Reset ke ${label}? Seluruh data workspace akun ini akan diganti.`)) return;
+    const next = mode === 'contoh' ? seedState() : { ...emptyState(profile.name), onboardingComplete: true };
     update(() => next);
     setForm(next.settings);
     toast(`Data direset ke ${label}`);
@@ -105,7 +105,7 @@ export default function SettingsView() {
         <div className="glass card">
           <h3>Data & Backup</h3>
           <p className="muted" style={{ marginTop: 0, fontSize: 13.5 }}>
-            Data tersimpan lokal di browser perangkat ini (offline). Backup berkala agar aman.
+            Data workspace akun Google ini tersimpan lokal di browser perangkat ini (offline). Backup berkala agar aman. Data contoh tidak dimuat otomatis.
             File impor divalidasi ketat; bila tidak valid, data lama tidak berubah.
           </p>
           <div className="btnrow">
@@ -119,7 +119,7 @@ export default function SettingsView() {
               }} />
           </div>
           <div className="btnrow" style={{ marginTop: 14 }}>
-            <button className="btn" onClick={() => resetAll('contoh')}>Reset ke Data Contoh</button>
+            <button className="btn" onClick={() => resetAll('contoh')}>Muat Data Contoh</button>
             <button className="btn danger" onClick={() => resetAll('kosong')}>Reset Kosong</button>
           </div>
         </div>
@@ -141,11 +141,11 @@ function AboutCard() {
         game center: billing, member, kasir, stok, keuangan, dan operator dalam satu dashboard.
       </p>
       <p className="muted" style={{ margin: '0 0 8px', lineHeight: 1.6, fontSize: 13.5 }}>
-        Versi 0.1.0 · Lisensi MIT · Dibuat oleh <b style={{ color: 'var(--text)' }}>Fikri</b> ·
+        Versi 0.1.1 · Lisensi MIT · Dibuat oleh <b style={{ color: 'var(--text)' }}>Fikri</b> ·
         TikTok @gtfelaina · GitHub Clover-cmd
       </p>
       <p className="muted" style={{ margin: 0, lineHeight: 1.6, fontSize: 13.5 }}>
-        Catatan: versi ini mengelola billing dari dashboard operator. Mengunci PC pelanggan
+        Login Google memisahkan workspace lokal per akun; tanpa backend belum ada verifikasi token server-side atau sinkronisasi cloud. Versi ini mengelola billing dari dashboard operator. Mengunci PC pelanggan
         secara remote membutuhkan aplikasi client terpisah (fase berikutnya). QRIS/transfer
         adalah pencatatan metode pembayaran, bukan payment gateway.
       </p>

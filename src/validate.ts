@@ -96,6 +96,7 @@ export function validateState(raw: unknown): string | null {
     isStr(a.id) && isStr(a.date) && isStr(a.actor) && isStr(a.action));
   if (err) return err;
 
+  if (raw.onboardingComplete !== undefined && !isBool(raw.onboardingComplete)) return 'Status onboarding tidak valid.';
   if (!isStr(raw.currentOperatorId)) return 'Operator aktif tidak valid.';
   const operatorIds = new Set((raw.operators as { id: string }[]).map((o) => o.id));
   if (!operatorIds.has(raw.currentOperatorId)) return 'Operator aktif tidak ditemukan di daftar operator.';

@@ -48,4 +48,5 @@ export interface WarnetState {
   products: Product[]; stockMoves: StockMove[]; transactions: Transaction[];
   bookings: Booking[]; queue: QueueItem[]; operators: Operator[]; shifts: Shift[];
   activities: Activity[]; currentOperatorId: string;
+  onboardingComplete?: boolean;
 }

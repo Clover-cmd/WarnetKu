@@ -260,3 +260,74 @@ tr:last-child td { border-bottom: none; }
   .receipt-print, .receipt-print * { visibility: visible; }
   .receipt-print { position: absolute; inset: 0 auto auto 0; width: 320px; color: #000; background: #fff; padding: 16px; }
 }
+
+/* Login Google + workspace kosong */
+.login-shell {
+  min-height: 100vh; width: min(1180px, 100%); margin: 0 auto;
+  display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(360px, 0.92fr);
+  align-items: center; gap: clamp(28px, 6vw, 76px); padding: clamp(24px, 5vw, 64px);
+}
+.login-brand { display: flex; align-items: center; gap: 14px; margin-bottom: clamp(34px, 7vh, 72px); }
+.login-brand img { width: 58px; height: 58px; border-radius: 17px; box-shadow: var(--shadow); }
+.login-brand b { display: block; font-size: 24px; line-height: 1.05; }
+.login-brand span { color: var(--muted); font-size: 13px; }
+.login-copy h1 { margin: 0; max-width: 680px; font-size: clamp(38px, 6vw, 68px); line-height: 1.02; letter-spacing: -0.045em; }
+.login-copy > p { max-width: 620px; margin: 22px 0 30px; color: var(--muted); font-size: clamp(16px, 2vw, 19px); line-height: 1.65; }
+.login-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.login-points > div { padding: 16px; border-radius: 20px; }
+.login-points b { display: block; margin-bottom: 6px; }
+.login-points span { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.login-card { padding: clamp(24px, 4vw, 38px); border-radius: 34px; }
+.login-eyebrow { display: inline-block; margin-bottom: 12px; color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.login-card h2 { margin: 0 0 8px; font-size: clamp(28px, 4vw, 38px); letter-spacing: -0.03em; }
+.login-card > p { line-height: 1.6; }
+.google-button-wrap { min-height: 52px; display: flex; align-items: center; justify-content: center; margin: 26px 0 10px; }
+.google-button { width: min(360px, 100%); display: flex; justify-content: center; }
+.google-placeholder {
+  width: 100%; padding: 16px; border: 1px dashed var(--glass-border); border-radius: 18px;
+  color: var(--muted); text-align: center; font-size: 13.5px; line-height: 1.5;
+  background: rgba(255,255,255,0.05);
+}
+.login-status { text-align: center; color: var(--muted); font-size: 13px; }
+.login-error { padding: 12px 14px; border-radius: 15px; color: #fff; background: rgba(225,29,72,0.72); font-size: 13.5px; line-height: 1.5; }
+.login-note, .login-privacy { color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+.login-config-toggle { width: 100%; margin-top: 12px; }
+.login-config { margin-top: 16px; padding: 18px; border-radius: 22px; background: rgba(255,255,255,0.07); border: 1px solid var(--glass-border); }
+.login-config h3 { margin: 0 0 8px; }
+.login-config p, .login-config li { color: var(--muted); font-size: 13px; line-height: 1.6; }
+.login-config ol { padding-left: 20px; margin-bottom: 0; }
+.origin-list { display: grid; gap: 7px; margin: 16px 0 4px; font-size: 13px; }
+.origin-list code { overflow-wrap: anywhere; padding: 9px 11px; border-radius: 12px; background: rgba(2,6,24,0.34); color: var(--text); }
+[data-theme="terang"] .origin-list code { background: rgba(255,255,255,0.72); }
+.account-chip { display: grid; gap: 10px; }
+.account-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.account-row > div { min-width: 0; }
+.account-row b, .account-row span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-row span { color: var(--muted); font-size: 11.5px; text-transform: none; }
+.account-role { text-transform: capitalize; }
+.profile-avatar { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 50%; object-fit: cover; border: 1px solid var(--glass-border); }
+.profile-initial { display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #06b6d4, #a3e635); color: #06202b; font-weight: 900; }
+.mobile-account { display: none; }
+.empty-start { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 16px; }
+.empty-start h3 { margin-bottom: 4px; }
+.empty-start p { margin: 0; line-height: 1.55; }
+.onboarding-back { z-index: 70; }
+.onboarding { border-radius: 30px; }
+.onboarding-note { font-size: 13px; line-height: 1.6; }
+@media (max-width: 920px) {
+  .login-shell { grid-template-columns: 1fr; align-content: start; gap: 28px; padding: 22px 16px 34px; }
+  .login-brand { margin-bottom: 28px; }
+  .login-copy h1 { font-size: clamp(34px, 11vw, 52px); }
+  .login-points { grid-template-columns: 1fr; }
+  .login-points > div { padding: 13px 16px; }
+  .login-card { padding: 24px 20px; border-radius: 28px; }
+}
+@media (max-width: 860px) {
+  .mobile-account {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 16px; border-radius: 22px;
+  }
+  .mobile-account > div { flex: 1; min-width: 0; }
+  .mobile-account b, .mobile-account span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mobile-account span { color: var(--muted); font-size: 11.5px; }
+  .empty-start { align-items: flex-start; flex-direction: column; }
+}

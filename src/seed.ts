@@ -3,7 +3,7 @@ import { uid } from './logic';
 
 const iso = (ms: number) => new Date(ms).toISOString();
 
-export function emptyState(): WarnetState {
+export function emptyState(ownerName = 'Pemilik'): WarnetState {
   const ownerId = uid();
   return {
     version: 1,
@@ -11,23 +11,26 @@ export function emptyState(): WarnetState {
       name: 'WarnetKu', address: '', openHour: '08:00', closeHour: '23:00',
       ratePerHour: 5000, taxPercent: 0, serviceFee: 0, theme: 'gelap',
     },
-    pcs: [], members: [], sessions: [], products: [], stockMoves: [], transactions: [],
+    pcs: [], packages: [], members: [], sessions: [], products: [], stockMoves: [], transactions: [],
     bookings: [], queue: [], shifts: [], activities: [],
-    packages: [
-      { id: uid(), name: 'Paket 1 Jam', minutes: 60, price: 5000, kind: 'reguler' },
-      { id: uid(), name: 'Paket 3 Jam', minutes: 180, price: 12000, kind: 'reguler' },
-      { id: uid(), name: 'Paket 5 Jam', minutes: 300, price: 18000, kind: 'reguler' },
-      { id: uid(), name: 'Paket Malam', minutes: 480, price: 20000, kind: 'malam' },
-      { id: uid(), name: 'Paket Member 3 Jam', minutes: 180, price: 10000, kind: 'member' },
-    ],
-    operators: [{ id: ownerId, name: 'Pemilik', role: 'pemilik', pin: '1234' }],
+    operators: [{ id: ownerId, name: ownerName.trim() || 'Pemilik', role: 'pemilik', pin: '' }],
     currentOperatorId: ownerId,
+    onboardingComplete: false,
   };
 }
 
 export function seedState(): WarnetState {
   const now = Date.now();
   const s = emptyState();
+  s.onboardingComplete = true;
+  s.operators[0] = { ...s.operators[0], name: 'Pemilik', pin: '1234' };
+  s.packages = [
+    { id: uid(), name: 'Paket 1 Jam', minutes: 60, price: 5000, kind: 'reguler' },
+    { id: uid(), name: 'Paket 3 Jam', minutes: 180, price: 12000, kind: 'reguler' },
+    { id: uid(), name: 'Paket 5 Jam', minutes: 300, price: 18000, kind: 'reguler' },
+    { id: uid(), name: 'Paket Malam', minutes: 480, price: 20000, kind: 'malam' },
+    { id: uid(), name: 'Paket Member 3 Jam', minutes: 180, price: 10000, kind: 'member' },
+  ];
   s.settings = {
     name: 'Warnet Jemi', address: 'Parung Panjang Atas, samping Anata Gift, Leuwiliang, Bogor',
     openHour: '08:00', closeHour: '02:00', ratePerHour: 5000, taxPercent: 0, serviceFee: 0, theme: 'gelap',

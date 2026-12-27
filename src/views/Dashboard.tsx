@@ -28,6 +28,20 @@ export default function Dashboard({ go }: { go: (v: string) => void }) {
         <button className="btn primary" onClick={() => go('billing')}>Mulai Sesi</button>
       </div>
 
+      {state.pcs.length === 0 && state.products.length === 0 && state.packages.length === 0 && (
+        <div className="glass card empty-start">
+          <div>
+            <h3>Dashboard masih kosong</h3>
+            <p className="muted">Belum ada data contoh di workspace ini. Mulai dari PC, paket, atau produk pertama.</p>
+          </div>
+          <div className="btnrow">
+            <button className="btn primary" onClick={() => go('pc')}>Tambah PC</button>
+            <button className="btn" onClick={() => go('pengaturan')}>Buat Paket</button>
+            <button className="btn" onClick={() => go('kasir')}>Tambah Produk</button>
+          </div>
+        </div>
+      )}
+
       <div className="grid stats" style={{ marginBottom: 16 }}>
         <div className="glass card stat hero">
           <div className="label">Pendapatan Hari Ini</div>

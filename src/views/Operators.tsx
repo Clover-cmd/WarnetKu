@@ -60,7 +60,7 @@ export default function Operators() {
         )}
       </div>
       <p className="muted" style={{ marginTop: -6, fontSize: 13.5 }}>
-        PIN di WarnetKu adalah pengaman lokal di perangkat ini, bukan autentikasi server.
+        Akun Google pemilik tidak wajib memakai PIN. PIN operator lain adalah pengaman lokal di perangkat ini, bukan autentikasi server.
         Pengaturan tarif dan data sensitif hanya bisa diubah pemilik/admin.
       </p>
 
@@ -73,7 +73,7 @@ export default function Operators() {
                 <b>{o.name}</b> <span className="chip st-booking" style={{ textTransform: 'capitalize' }}>{o.role}</span>
                 {o.id === operator.id && <> <span className="chip st-kosong">Sedang bertugas</span></>}
               </span>
-              {o.id !== operator.id && <button className="btn small" onClick={() => setSwitchTo(o)}>Ganti ke sini</button>}
+              {o.id !== operator.id && <button className="btn small" onClick={() => o.pin ? setSwitchTo(o) : update((st) => ({ ...st, currentOperatorId: o.id }), `Berganti operator ke ${o.name}`)}>Ganti ke sini</button>}
               {isOwner && <button className="btn small" onClick={() => setEditing({ ...o })}>Edit</button>}
             </div>
           ))}
@@ -146,7 +146,7 @@ function OperatorModal({ operator: initial, onClose }: { operator: Operator; onC
   const isNew = !state.operators.some((x) => x.id === o.id);
   const save = () => {
     if (!o.name.trim()) { toast('Nama operator wajib diisi'); return; }
-    if (o.pin.length < 4) { toast('PIN minimal 4 digit'); return; }
+    if (o.pin && o.pin.length < 4) { toast('PIN minimal 4 digit, atau kosongkan untuk tanpa PIN'); return; }
     update((st) => ({
       ...st,
       operators: isNew ? [...st.operators, o] : st.operators.map((x) => (x.id === o.id ? o : x)),
@@ -173,7 +173,7 @@ function OperatorModal({ operator: initial, onClose }: { operator: Operator; onC
           <option value="operator">Operator — billing & kasir</option>
         </select>
       </Field>
-      <Field label="PIN (minimal 4 digit)">
+      <Field label="PIN opsional (kosongkan bila tidak dipakai)">
         <input type="password" inputMode="numeric" value={o.pin} onChange={(e) => setO({ ...o, pin: e.target.value })} />
       </Field>
       <div className="actions">

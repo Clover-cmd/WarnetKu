@@ -74,7 +74,15 @@ jobs:
 
             Dibuat oleh Fikri · TikTok @gtfelaina · GitHub Clover-cmd
 
+            Baru di v0.1.1:
+            - Menu login Google dengan Google Identity Services.
+            - Workspace akun baru dimulai benar-benar kosong dengan onboarding.
+            - Data terpisah per akun Google di browser/perangkat yang sama.
+
             Catatan:
+            - Login Google web memerlukan OAuth Web Client ID; ikuti README untuk membuat dan memasukkannya.
+            - Tanpa backend belum ada verifikasi token server-side atau sinkronisasi cloud.
+            - Di Android, login web Google dapat dibatasi origin WebView; native Google Sign-In belum termasuk.
             - APK ini debug-signed untuk sideload/testing, bukan rilis Play Store.
             - Android 8.0/API 26 atau lebih baru.
             - Data tersimpan lokal di perangkat; lakukan backup JSON secara berkala.

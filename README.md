@@ -11,23 +11,23 @@ Dibuat oleh **Fikri** · TikTok [@gtfelaina](https://www.tiktok.com/@gtfelaina) 
 ## Demo dan unduhan
 
 - **Demo web (GitHub Pages):** https://clover-cmd.github.io/WarnetKu/
-- **APK Android:** https://github.com/Clover-cmd/WarnetKu/releases/download/v0.1.0/warnetku-v0.1.0.apk
-- **Checksum SHA-256:** https://github.com/Clover-cmd/WarnetKu/releases/download/v0.1.0/warnetku-v0.1.0.apk.sha256
+- **APK Android:** https://github.com/Clover-cmd/WarnetKu/releases/download/v0.1.1/warnetku-v0.1.1.apk
+- **Checksum SHA-256:** https://github.com/Clover-cmd/WarnetKu/releases/download/v0.1.1/warnetku-v0.1.1.apk.sha256
 - **Semua rilis:** https://github.com/Clover-cmd/WarnetKu/releases
 
 Demo Pages dan APK akan tersedia setelah repository dipublish, GitHub Pages
-aktif, dan tag `v0.1.0` dirilis.
+aktif, dan tag `v0.1.1` dirilis.
 
 ### Memasang APK (sideload)
 
-1. Unduh `warnetku-v0.1.0.apk` dari GitHub Release.
+1. Unduh `warnetku-v0.1.1.apk` dari GitHub Release.
 2. Buka file APK di HP Android 8.0 atau lebih baru.
 3. Jika Android meminta izin, izinkan pemasangan dari browser/file manager
    yang dipakai (**Install unknown apps**), lalu lanjutkan pemasangan.
 4. Untuk memeriksa integritas file, bandingkan SHA-256 APK dengan isi
-   `warnetku-v0.1.0.apk.sha256`.
+   `warnetku-v0.1.1.apk.sha256`.
 
-APK v0.1.0 **debug-signed** untuk sideload dan pengujian, bukan build
+APK v0.1.1 **debug-signed** untuk sideload dan pengujian, bukan build
 release-signed untuk Play Store. Jika kunci penandatanganan berubah pada
 versi berikutnya, Android mungkin meminta aplikasi lama di-uninstall sebelum
 memasang versi baru; backup data JSON terlebih dahulu.
@@ -54,8 +54,13 @@ memasang versi baru; backup data JSON terlebih dahulu.
   terima kas dengan hitung selisih, riwayat aktivitas.
 - **Pengaturan** — profil warnet, jam operasional, tarif, paket, pajak/biaya layanan,
   tema gelap/terang, backup/restore JSON dengan validasi ketat, data contoh atau mulai kosong.
+- **Login Google** — layar awal memakai tombol resmi Google Identity Services.
+  Profil Google menentukan workspace lokal; logout/ganti akun tersedia di sidebar/HP.
+- **Data awal kosong** — akun baru tidak mendapat PC, paket, member, produk, sesi,
+  transaksi, antrean, booking, atau pendapatan contoh. Onboarding hanya mengatur
+  profil warnet, tarif, dan jumlah PC awal opsional.
 - **Local-first & offline** — data tersimpan di browser perangkat (localStorage),
-  bisa dipasang sebagai PWA. Tidak butuh akun atau server.
+  bisa dipasang sebagai PWA dan terpisah per akun Google.
 
 ## Batasan yang jujur
 
@@ -64,7 +69,13 @@ memasang versi baru; backup data JSON terlebih dahulu.
   itu direncanakan sebagai fase berikutnya.
 - QRIS/transfer adalah **pencatatan metode pembayaran**, bukan payment gateway.
 - PIN operator adalah pengaman lokal di perangkat, bukan autentikasi server.
-- Data hanya ada di browser perangkat ini; lakukan backup JSON secara berkala.
+  Pemilik dari akun Google tidak wajib memakai PIN.
+- Tanpa backend, ID token Google dibaca di browser untuk mengidentifikasi workspace.
+  Belum ada verifikasi token server-side, akun cloud, atau sinkronisasi multi-perangkat.
+- Di APK Android, login web Google dapat dibatasi origin WebView. Native Google
+  Sign-In belum termasuk; gunakan demo web/PWA bila tombol web tidak menyelesaikan login.
+- Data hanya ada di browser/perangkat ini dan terpisah per akun Google; lakukan
+  backup JSON secara berkala. Logout tidak menghapus workspace akun.
 
 ## Menjalankan
 
@@ -76,10 +87,33 @@ npm run build    # build produksi ke dist/
 npx cap sync android  # sinkronkan build web ke proyek Android
 ```
 
-Data contoh terisi otomatis saat pertama dibuka (12 PC, member, produk, transaksi),
-sehingga semua fitur bisa langsung dicoba. PIN demo: Pemilik `1234`, Admin `2222`,
-Operator `0000`. Ganti PIN lewat menu Operator & Shift sebelum dipakai sungguhan,
-atau reset ke data kosong di Pengaturan.
+Saat pertama masuk dengan akun Google, workspace benar-benar kosong dan onboarding
+muncul. Data contoh Warnet Jemi hanya dimuat bila pengguna memilih **Muat Data
+Contoh** di Pengaturan. PIN pada data contoh adalah Pemilik `1234`, Admin `2222`,
+dan Operator `0000`; jangan gunakan PIN contoh untuk operasional sungguhan.
+
+## Mengaktifkan login Google
+
+WarnetKu tidak membawa OAuth Client ID bawaan. Pemilik deployment perlu membuat
+**OAuth 2.0 Client ID** tipe **Web application** di Google Cloud Console:
+
+1. Buka Google Cloud Console → **APIs & Services → Credentials**.
+2. Pilih **Create Credentials → OAuth client ID → Web application**.
+3. Pada **Authorized JavaScript origins**, tambahkan:
+   - `https://clover-cmd.github.io`
+   - `http://localhost:5173`
+   - origin deployment lain yang dipakai, bila ada.
+4. Salin Client ID yang berakhiran `.apps.googleusercontent.com`.
+5. Untuk demo, buka WarnetKu → **Pengaturan Login Google**, tempel Client ID, lalu simpan.
+   Client ID tersimpan lokal di browser tersebut.
+6. Untuk deployment sendiri, Client ID juga dapat diberikan saat build:
+
+```bash
+VITE_GOOGLE_CLIENT_ID=1234567890-xxxx.apps.googleusercontent.com npm run build
+```
+
+Setelah Client ID valid dan origin terdaftar, tombol resmi **Masuk dengan Google**
+muncul di layar login. WarnetKu tidak meminta password Google.
 
 ## Teknologi
 
