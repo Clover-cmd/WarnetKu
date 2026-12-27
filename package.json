@@ -1,0 +1,32 @@
+{
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "description": "WarnetKu \u2014 aplikasi open source manajemen warnet dan game center. Kelola warnet sejernih kaca.",
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "typescript": "~5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.2.0"
+  },
+  "license": "MIT",
+  "name": "warnetku",
+  "private": true,
+  "scripts": {
+    "build": "tsc -b && vite build",
+    "dev": "vite",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc -b --noEmit",
+    "cap:sync": "cap sync android",
+    "android:debug": "npm run build && cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}
