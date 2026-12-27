@@ -29,6 +29,9 @@ export function validateState(raw: unknown): string | null {
   if (!isStr(st.name) || !isStr(st.address) || !isStr(st.openHour) || !isStr(st.closeHour)) return 'Pengaturan warnet tidak valid.';
   if (!isNum(st.ratePerHour) || st.ratePerHour < 0 || !isNum(st.taxPercent) || st.taxPercent < 0 || st.taxPercent > 100 || !isNum(st.serviceFee) || st.serviceFee < 0) return 'Tarif/pajak pada pengaturan tidak valid.';
   if (st.theme !== 'gelap' && st.theme !== 'terang') return 'Tema tidak valid.';
+  for (const key of ['notificationsEnabled','notificationReminder5Min','notificationSound','notificationVibration']) {
+    if (st[key] !== undefined && !isBool(st[key])) return 'Pengaturan notifikasi tidak valid.';
+  }
 
   const pcStatuses = ['kosong', 'dipakai', 'booking', 'maintenance', 'rusak'];
   let err = checkArray(raw.pcs, 'pcs', (p) =>

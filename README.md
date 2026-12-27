@@ -52,8 +52,12 @@ memasang versi baru; backup data JSON terlebih dahulu.
   laporan harian/mingguan/bulanan, grafik pendapatan, PC/paket/produk terlaris, ekspor CSV.
 - **Operator & Shift** — peran pemilik/admin/operator, PIN lokal, shift dan serah
   terima kas dengan hitung selisih, riwayat aktivitas.
+- **Notifikasi billing selesai** — pengingat opsional 5 menit sebelum selesai dan
+  notifikasi saat waktu habis, lengkap dengan PC, pelanggan, paket, dan total sementara.
+  Android memakai Capacitor Local Notifications terjadwal; web/PWA memakai Notification API.
 - **Pengaturan** — profil warnet, jam operasional, tarif, paket, pajak/biaya layanan,
-  tema gelap/terang, backup/restore JSON dengan validasi ketat, data contoh atau mulai kosong.
+  notifikasi, tema gelap/terang, backup/restore JSON dengan validasi ketat, data contoh
+  atau mulai kosong.
 - **Login Google** — layar awal memakai tombol resmi Google Identity Services.
   Profil Google menentukan workspace lokal; logout/ganti akun tersedia di sidebar/HP.
 - **Data awal kosong** — akun baru tidak mendapat PC, paket, member, produk, sesi,
@@ -74,6 +78,10 @@ memasang versi baru; backup data JSON terlebih dahulu.
   Belum ada verifikasi token server-side, akun cloud, atau sinkronisasi multi-perangkat.
 - Di APK Android, login web Google dapat dibatasi origin WebView. Native Google
   Sign-In belum termasuk; gunakan demo web/PWA bila tombol web tidak menyelesaikan login.
+- Notifikasi Android memerlukan izin notifikasi Android 13+ dan perlu diuji di HP
+  pengguna. Jadwal dibatalkan/dijadwalkan ulang saat sesi dijeda, ditambah waktu,
+  dipindah PC, diakhiri, atau operator logout. Notifikasi web bergantung izin browser
+  dan service worker, bukan push server; toast in-app tetap ditampilkan saat aplikasi terbuka.
 - Data hanya ada di browser/perangkat ini dan terpisah per akun Google; lakukan
   backup JSON secara berkala. Logout tidak menghapus workspace akun.
 

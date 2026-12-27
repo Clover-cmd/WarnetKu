@@ -10,6 +10,8 @@ export function emptyState(ownerName = 'Pemilik'): WarnetState {
     settings: {
       name: 'WarnetKu', address: '', openHour: '08:00', closeHour: '23:00',
       ratePerHour: 5000, taxPercent: 0, serviceFee: 0, theme: 'gelap',
+      notificationsEnabled: true, notificationReminder5Min: true,
+      notificationSound: true, notificationVibration: true,
     },
     pcs: [], packages: [], members: [], sessions: [], products: [], stockMoves: [], transactions: [],
     bookings: [], queue: [], shifts: [], activities: [],
@@ -34,6 +36,7 @@ export function seedState(): WarnetState {
   s.settings = {
     name: 'Warnet Jemi', address: 'Parung Panjang Atas, samping Anata Gift, Leuwiliang, Bogor',
     openHour: '08:00', closeHour: '02:00', ratePerHour: 5000, taxPercent: 0, serviceFee: 0, theme: 'gelap',
+    notificationsEnabled: true, notificationReminder5Min: true, notificationSound: true, notificationVibration: true,
   };
 
   const specs = [

@@ -1,15 +1,23 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApi, Modal, Field, Empty, download } from '../ui';
 import type { Paket, Settings as SettingsType } from '../types';
 import { uid, rupiah } from '../logic';
 import { parseBackup } from '../validate';
 import { emptyState, seedState } from '../seed';
+import {
+  getNotificationPermission, isNativeApp, requestNotificationPermission, sendTestNotification,
+  type NotificationPermission,
+} from '../notifications';
 
 export default function SettingsView() {
   const { state, update, toast, isOwner, profile } = useApi();
   const [form, setForm] = useState<SettingsType>(state.settings);
   const [editingPkg, setEditingPkg] = useState<Paket | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>('prompt');
+  useEffect(() => {
+    void getNotificationPermission().then(setNotificationPermission).catch(() => setNotificationPermission('unsupported'));
+  }, []);
 
   const saveSettings = () => {
     if (!form.name.trim()) { toast('Nama warnet wajib diisi'); return; }
@@ -100,6 +108,63 @@ export default function SettingsView() {
             onClick={() => setEditingPkg({ id: uid(), name: '', minutes: 60, price: 5000, kind: 'reguler' })}>
             + Paket Baru
           </button>
+        </div>
+
+        <div className="glass card">
+          <h3>Notifikasi Billing</h3>
+          <p className="muted" style={{ marginTop: 0, fontSize: 13.5, lineHeight: 1.6 }}>
+            Saat waktu sesi habis, WarnetKu memberi tahu HP operator. Di Android notifikasi
+            dijadwalkan lokal agar tetap muncul saat aplikasi di background. Di web/PWA,
+            notifikasi bergantung izin browser dan service worker; ini bukan push server.
+          </p>
+          <div className="toggle-list">
+            {([
+              ['notificationsEnabled', 'Notifikasi billing selesai'],
+              ['notificationReminder5Min', 'Pengingat 5 menit sebelum selesai'],
+              ['notificationSound', 'Suara notifikasi'],
+              ['notificationVibration', 'Getar notifikasi'],
+            ] as const).map(([key, label]) => (
+              <label className="toggle-row" key={key}>
+                <span>{label}</span>
+                <input
+                  type="checkbox"
+                  checked={state.settings[key] !== false}
+                  onChange={(e) => update((st) => ({
+                    ...st,
+                    settings: { ...st.settings, [key]: e.target.checked },
+                  }), `${label} ${e.target.checked ? 'diaktifkan' : 'dimatikan'}`)}
+                />
+              </label>
+            ))}
+          </div>
+          <p className="muted" style={{ fontSize: 13.5 }}>
+            Platform: {isNativeApp() ? 'Android (Local Notifications)' : 'Web/PWA (Notification API)'} ·
+            Status izin: <b style={{ color: 'var(--text)' }}>{
+              notificationPermission === 'granted' ? 'Diizinkan'
+              : notificationPermission === 'denied' ? 'Ditolak'
+              : notificationPermission === 'unsupported' ? 'Tidak didukung' : 'Belum diminta'
+            }</b>
+          </p>
+          <div className="btnrow">
+            <button className="btn" onClick={async () => {
+              const result = await requestNotificationPermission().catch(() => 'unsupported' as const);
+              setNotificationPermission(result);
+              toast(result === 'granted' ? 'Izin notifikasi diberikan' : 'Izin notifikasi belum diberikan');
+            }}>Minta Izin Notifikasi</button>
+            <button className="btn primary" onClick={async () => {
+              try {
+                await sendTestNotification(state, profile.sub);
+                setNotificationPermission('granted');
+                toast('Notifikasi uji dikirim');
+              } catch (err) {
+                toast(err instanceof Error ? err.message : 'Notifikasi uji gagal');
+              }
+            }}>Uji Notifikasi</button>
+          </div>
+          <p className="muted" style={{ fontSize: 12.5, lineHeight: 1.6 }}>
+            Notifikasi terikat workspace akun Google aktif. Logout membatalkan notifikasi
+            terjadwal akun tersebut agar tidak membocorkan data ke akun lain.
+          </p>
         </div>
 
         <div className="glass card">

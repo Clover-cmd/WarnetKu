@@ -39,6 +39,8 @@ export interface Activity { id: string; date: string; actor: string; action: str
 export interface Settings {
   name: string; address: string; openHour: string; closeHour: string;
   ratePerHour: number; taxPercent: number; serviceFee: number; theme: 'gelap' | 'terang';
+  notificationsEnabled?: boolean; notificationReminder5Min?: boolean;
+  notificationSound?: boolean; notificationVibration?: boolean;
 }
 
 export interface WarnetState {

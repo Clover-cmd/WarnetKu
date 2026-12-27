@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useApi, Modal, Field, Empty, StatusChip, download } from '../ui';
 import type { PaymentMethod, Session } from '../types';
+import { getNotificationPermission, requestNotificationPermission } from '../notifications';
 import {
   uid, rupiah, fmtDuration, sessionElapsedMs, sessionRemainingMs, billBreakdown,
   changeAmount, pointsFor, fmtDateTime,
@@ -145,7 +146,7 @@ function StartSessionModal({ pcId, onClose }: { pcId: string; onClose: () => voi
   const [packageId, setPackageId] = useState(state.packages[0]?.id ?? '');
   const member = state.members.find((m) => m.id === memberId);
 
-  const submit = () => {
+  const submit = async () => {
     const pkg = state.packages.find((p) => p.id === packageId);
     const customer = member ? member.name : name.trim();
     if (!customer) { toast('Isi nama pelanggan atau pilih member'); return; }
@@ -156,6 +157,13 @@ function StartSessionModal({ pcId, onClose }: { pcId: string; onClose: () => voi
       packageId: pkg?.id ?? null, plannedMinutes: pkg?.minutes ?? 60,
       status: 'aktif', items: [], discount: 0, paymentMethod: null, paidAmount: 0, total: 0,
     };
+    if (state.settings.notificationsEnabled !== false) {
+      const permission = await getNotificationPermission().catch(() => 'unsupported' as const);
+      if (permission === 'prompt') {
+        const result = await requestNotificationPermission().catch(() => 'unsupported' as const);
+        if (result !== 'granted') toast('Sesi tetap dimulai; izin notifikasi belum diberikan');
+      }
+    }
     update((st) => ({
       ...st,
       sessions: [session, ...st.sessions],
@@ -190,7 +198,7 @@ function StartSessionModal({ pcId, onClose }: { pcId: string; onClose: () => voi
       </Field>
       <div className="actions">
         <button className="btn" onClick={onClose}>Batal</button>
-        <button className="btn primary" onClick={submit}>Mulai Bermain</button>
+        <button className="btn primary" onClick={() => void submit()}>Mulai Bermain</button>
       </div>
     </Modal>
   );

@@ -78,11 +78,13 @@ jobs:
             - Menu login Google dengan Google Identity Services.
             - Workspace akun baru dimulai benar-benar kosong dengan onboarding.
             - Data terpisah per akun Google di browser/perangkat yang sama.
+            - Notifikasi HP saat billing selesai, dengan pengingat opsional 5 menit sebelumnya.
 
             Catatan:
             - Login Google web memerlukan OAuth Web Client ID; ikuti README untuk membuat dan memasukkannya.
             - Tanpa backend belum ada verifikasi token server-side atau sinkronisasi cloud.
             - Di Android, login web Google dapat dibatasi origin WebView; native Google Sign-In belum termasuk.
+            - Notifikasi Android memakai Local Notifications dan memerlukan izin Android 13+; uji di HP setelah APK terpasang.
             - APK ini debug-signed untuk sideload/testing, bukan rilis Play Store.
             - Android 8.0/API 26 atau lebih baru.
             - Data tersimpan lokal di perangkat; lakukan backup JSON secara berkala.

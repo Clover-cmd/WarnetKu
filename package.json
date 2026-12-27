@@ -2,10 +2,11 @@
   "dependencies": {
     "@capacitor/android": "^9.2.1",
     "@capacitor/core": "^9.2.1",
+    "@capacitor/local-notifications": "^9.0.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
-  "description": "WarnetKu \u2014 aplikasi open source manajemen warnet dan game center. Kelola warnet sejernih kaca.",
+  "description": "WarnetKu — aplikasi open source manajemen warnet dan game center. Kelola warnet sejernih kaca.",
   "devDependencies": {
     "@capacitor/cli": "^9.2.1",
     "@types/react": "^19.1.0",

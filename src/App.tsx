@@ -7,6 +7,11 @@ import {
   saveWorkspace, type GoogleProfile,
 } from './auth';
 import Login from './views/Login';
+import {
+  buildBillingNotificationPlans, cancelAccountNotifications, hasFiredWebNotification,
+  isNativeApp, markWebNotificationFired, sessionEndsAt, showWebNotification,
+  syncNativeBillingNotifications,
+} from './notifications';
 import Dashboard from './views/Dashboard';
 import Billing from './views/Billing';
 import Pcs from './views/Pcs';
@@ -67,12 +72,14 @@ export default function App() {
   }, []);
 
   const logout = useCallback(() => {
+    const accountSub = profile?.sub;
     window.google?.accounts.id.disableAutoSelect();
     clearGoogleSession(localStorage);
     setProfile(null);
     setState(null);
     setView('dashboard');
-  }, []);
+    if (accountSub) void cancelAccountNotifications(localStorage, accountSub).catch(() => undefined);
+  }, [profile]);
 
   const update = useCallback((fn: (s: WarnetState) => WarnetState, activity?: string) => {
     setState((prev) => {
@@ -88,6 +95,46 @@ export default function App() {
   }, []);
 
   const operator = state?.operators.find((o) => o.id === state.currentOperatorId) ?? state?.operators[0];
+  const notificationPlans = useMemo(
+    () => (profile && state ? buildBillingNotificationPlans(state, profile.sub) : []),
+    [profile, state],
+  );
+
+  useEffect(() => {
+    if (!profile || !state || !isNativeApp()) return;
+    void syncNativeBillingNotifications(localStorage, profile.sub, state, notificationPlans)
+      .catch(() => undefined);
+  }, [profile, state, notificationPlans]);
+
+  useEffect(() => {
+    if (!profile || !state || isNativeApp()) return;
+    const timers = notificationPlans.map((plan) => window.setTimeout(() => {
+      if (hasFiredWebNotification(localStorage, profile.sub, plan.key)) return;
+      markWebNotificationFired(localStorage, profile.sub, plan.key);
+      toast(plan.title);
+      void showWebNotification(plan, state).catch(() => undefined);
+    }, Math.max(0, plan.at - Date.now())));
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [profile, state, notificationPlans, toast]);
+
+  useEffect(() => {
+    if (!profile || !state || isNativeApp() || state.settings.notificationsEnabled === false) return;
+    for (const session of state.sessions) {
+      const endsAt = sessionEndsAt(session);
+      if (!endsAt || endsAt > now) continue;
+      const key = `${session.id}:finished:${endsAt}`;
+      if (hasFiredWebNotification(localStorage, profile.sub, key)) continue;
+      const pc = state.pcs.find((item) => item.id === session.pcId);
+      const plan = {
+        key,
+        title: `Billing ${pc?.name ?? 'PC'} selesai`,
+        body: `${session.customerName}, waktu bermain berakhir. Periksa tagihan di WarnetKu.`,
+      };
+      markWebNotificationFired(localStorage, profile.sub, key);
+      toast(plan.title);
+      void showWebNotification(plan, state).catch(() => undefined);
+    }
+  }, [profile, state, now, toast]);
 
   const api: Api | null = useMemo(() => {
     if (!state || !profile || !operator) return null;

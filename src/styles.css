@@ -331,3 +331,10 @@ tr:last-child td { border-bottom: none; }
   .mobile-account span { color: var(--muted); font-size: 11.5px; }
   .empty-start { align-items: flex-start; flex-direction: column; }
 }
+.toggle-list { display: grid; gap: 8px; margin: 14px 0; }
+.toggle-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 14px; border: 1px solid var(--glass-border); border-radius: 16px;
+  background: rgba(255,255,255,0.06); font-size: 14px; font-weight: 650; cursor: pointer;
+}
+.toggle-row input { width: 22px; height: 22px; accent-color: #22d3ee; flex: 0 0 22px; }

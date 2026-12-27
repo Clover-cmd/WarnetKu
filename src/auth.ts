@@ -123,6 +123,13 @@ export function normalizeWorkspace(state: WarnetState): WarnetState {
   return {
     ...state,
     onboardingComplete: state.onboardingComplete ?? true,
+    settings: {
+      ...state.settings,
+      notificationsEnabled: state.settings.notificationsEnabled ?? true,
+      notificationReminder5Min: state.settings.notificationReminder5Min ?? true,
+      notificationSound: state.settings.notificationSound ?? true,
+      notificationVibration: state.settings.notificationVibration ?? true,
+    },
   };
 }
 
